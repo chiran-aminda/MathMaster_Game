@@ -18,6 +18,7 @@ const gameScreen = document.getElementById('game-screen');
 const stageCompleteScreen = document.getElementById('stage-complete-screen');
 const gameCompleteScreen = document.getElementById('game-complete-screen');
 const gameOverScreen = document.getElementById('game-over-screen');
+const leaderboardScreen = document.getElementById('leaderboard-screen');
 const playerNameDisplay = document.getElementById('player-name');
 const scoreDisplay = document.getElementById('score');
 const stageDisplay = document.getElementById('stage');
@@ -37,6 +38,12 @@ const restartGameBtn = document.getElementById('restart-game');
 const finalScore = document.getElementById('final-score');
 const gameOverScore = document.getElementById('game-over-score');
 const stageResult = document.getElementById('stage-result');
+const leaderboardBody = document.getElementById('leaderboard-body');
+const viewLeaderboardBtn = document.getElementById('view-leaderboard');
+const viewLeaderboardStageBtn = document.getElementById('view-leaderboard-stage');
+const viewLeaderboardCompleteBtn = document.getElementById('view-leaderboard-complete');
+const viewLeaderboardGameoverBtn = document.getElementById('view-leaderboard-gameover');
+const backFromLeaderboardBtn = document.getElementById('back-from-leaderboard');
 
 // Initialize game
 function initGame() {
@@ -55,6 +62,13 @@ function setupEventListeners() {
     playAgainBtn.addEventListener('click', resetGame);
     restartGameBtn.addEventListener('click', resetGame);
     exitGameBtn.addEventListener('click', exitGame);
+    
+    // Leaderboard buttons
+    viewLeaderboardBtn.addEventListener('click', showLeaderboard);
+    viewLeaderboardStageBtn.addEventListener('click', showLeaderboard);
+    viewLeaderboardCompleteBtn.addEventListener('click', showLeaderboard);
+    viewLeaderboardGameoverBtn.addEventListener('click', showLeaderboard);
+    backFromLeaderboardBtn.addEventListener('click', backFromLeaderboard);
     
     // Allow pressing Enter to submit answer
     answerInput.addEventListener('keypress', function(e) {
@@ -151,6 +165,7 @@ function loseHeart() {
 function gameOver() {
     clearInterval(gameState.timer);
     gameOverScore.textContent = `Your score: ${gameState.score}`;
+    saveScoreToLeaderboard(); // Save score when game over
     showScreen(gameOverScreen);
 }
 
@@ -158,13 +173,18 @@ function gameOver() {
 function playerWins() {
     clearInterval(gameState.timer);
     finalScore.textContent = `Your final score: ${gameState.score}`;
+    saveScoreToLeaderboard(); // Save score when player wins
     showScreen(gameCompleteScreen);
 }
 
-// Exit game
+// Exit game - FIXED: Now saves score when exiting
 function exitGame() {
     if (confirm('Are you sure you want to exit the game? Your progress will be saved.')) {
         clearInterval(gameState.timer);
+        
+        // Save current score to leaderboard when exiting
+        saveScoreToLeaderboard();
+        
         savePlayerData();
         showScreen(welcomeScreen);
     }
@@ -402,6 +422,10 @@ function checkAnswer() {
 function completeStage() {
     gameState.stageCompleted++;
     stageResult.textContent = `Stage ${gameState.currentStage} completed! You earned ${gameState.questionsAnswered * 10} points in this stage.`;
+    
+    // Save score when completing a stage
+    saveScoreToLeaderboard();
+    
     showScreen(stageCompleteScreen);
 }
 
@@ -439,7 +463,14 @@ function resetGame() {
 // Show a specific screen
 function showScreen(screen) {
     // Hide all screens
-    const screens = [welcomeScreen, gameScreen, stageCompleteScreen, gameCompleteScreen, gameOverScreen];
+    const screens = [
+        welcomeScreen, 
+        gameScreen, 
+        stageCompleteScreen, 
+        gameCompleteScreen, 
+        gameOverScreen,
+        leaderboardScreen
+    ];
     screens.forEach(s => s.classList.remove('active'));
     
     // Show the requested screen
@@ -482,6 +513,137 @@ function loadPlayerData() {
             }
             break;
         }
+    }
+}
+
+// Leaderboard functions
+function showLeaderboard() {
+    loadLeaderboard();
+    showScreen(leaderboardScreen);
+}
+
+function backFromLeaderboard() {
+    // Determine which screen to go back to based on game state
+    if (gameState.hearts <= 0) {
+        showScreen(gameOverScreen);
+    } else if (gameState.currentStage > 5) {
+        showScreen(gameCompleteScreen);
+    } else if (gameState.questionsAnswered >= gameState.questionsToWin) {
+        showScreen(stageCompleteScreen);
+    } else {
+        showScreen(welcomeScreen);
+    }
+}
+
+function loadLeaderboard() {
+    // Get leaderboard from localStorage
+    const leaderboard = getLeaderboard();
+    
+    // Clear current leaderboard
+    leaderboardBody.innerHTML = '';
+    
+    // Add entries to leaderboard
+    leaderboard.forEach((entry, index) => {
+        const row = document.createElement('tr');
+        
+        // Add special styling for top 3
+        if (index === 0) {
+            row.innerHTML = `
+                <td>🥇 ${index + 1}</td>
+                <td>${entry.name}</td>
+                <td>${entry.score}</td>
+                <td>${entry.stage}</td>
+                <td>${new Date(entry.date).toLocaleDateString()}</td>
+            `;
+        } else if (index === 1) {
+            row.innerHTML = `
+                <td>🥈 ${index + 1}</td>
+                <td>${entry.name}</td>
+                <td>${entry.score}</td>
+                <td>${entry.stage}</td>
+                <td>${new Date(entry.date).toLocaleDateString()}</td>
+            `;
+        } else if (index === 2) {
+            row.innerHTML = `
+                <td>🥉 ${index + 1}</td>
+                <td>${entry.name}</td>
+                <td>${entry.score}</td>
+                <td>${entry.stage}</td>
+                <td>${new Date(entry.date).toLocaleDateString()}</td>
+            `;
+        } else {
+            row.innerHTML = `
+                <td>${index + 1}</td>
+                <td>${entry.name}</td>
+                <td>${entry.score}</td>
+                <td>${entry.stage}</td>
+                <td>${new Date(entry.date).toLocaleDateString()}</td>
+            `;
+        }
+        
+        leaderboardBody.appendChild(row);
+    });
+    
+    // If no entries, show message
+    if (leaderboard.length === 0) {
+        const row = document.createElement('tr');
+        row.innerHTML = `<td colspan="5">No scores yet. Be the first to play!</td>`;
+        leaderboardBody.appendChild(row);
+    }
+}
+
+function getLeaderboard() {
+    // Get leaderboard from localStorage
+    const leaderboardJSON = localStorage.getItem('mathMasterLeaderboard');
+    
+    if (leaderboardJSON) {
+        try {
+            const leaderboard = JSON.parse(leaderboardJSON);
+            // Sort by score (descending)
+            return leaderboard.sort((a, b) => b.score - a.score);
+        } catch (e) {
+            console.error('Error parsing leaderboard:', e);
+            return [];
+        }
+    }
+    
+    return [];
+}
+
+function saveScoreToLeaderboard() {
+    // Only save if player has a score and a name
+    if (gameState.score <= 0 || !gameState.playerName) return;
+    
+    const leaderboard = getLeaderboard();
+    
+    // Create new score entry
+    const newEntry = {
+        name: gameState.playerName,
+        score: gameState.score,
+        stage: gameState.currentStage,
+        date: new Date().toISOString()
+    };
+    
+    // Check if this player already has an entry
+    const existingEntryIndex = leaderboard.findIndex(entry => 
+        entry.name === gameState.playerName && entry.score === gameState.score
+    );
+    
+    // Only add if it's a new score or higher score
+    if (existingEntryIndex === -1) {
+        leaderboard.push(newEntry);
+        
+        // Sort by score (descending)
+        leaderboard.sort((a, b) => b.score - a.score);
+        
+        // Keep only top 10 scores
+        if (leaderboard.length > 10) {
+            leaderboard.splice(10);
+        }
+        
+        // Save back to localStorage
+        localStorage.setItem('mathMasterLeaderboard', JSON.stringify(leaderboard));
+        console.log('Score saved to leaderboard:', newEntry);
     }
 }
 

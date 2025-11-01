@@ -173,6 +173,21 @@ button:active {
     background-color: #ff8e8e;
 }
 
+/* Button row for horizontal layout */
+.button-row {
+    display: flex;
+    flex-direction: row;
+    gap: 15px;
+    width: 100%;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.button-row button {
+    flex: 1;
+    min-width: 200px;
+}
+
 /* Game screen */
 .question-container {
     margin-bottom: 30px;
@@ -307,6 +322,63 @@ button:active {
     margin-bottom: 30px;
 }
 
+/* Leaderboard screen */
+#leaderboard-screen h2 {
+    font-size: 3rem;
+    color: #ffffff;
+    margin-bottom: 30px;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+#leaderboard-container {
+    width: 100%;
+    max-width: 800px;
+    margin-bottom: 30px;
+    overflow-x: auto;
+}
+
+#leaderboard-table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+#leaderboard-table th,
+#leaderboard-table td {
+    padding: 15px;
+    text-align: center;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+#leaderboard-table th {
+    background-color: rgba(255, 255, 255, 0.2);
+    font-size: 1.2rem;
+    color: #ffff99;
+}
+
+#leaderboard-table tr:nth-child(even) {
+    background-color: rgba(255, 255, 255, 0.05);
+}
+
+#leaderboard-table tr:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+#leaderboard-table tr:first-child {
+    background-color: rgba(255, 215, 0, 0.2);
+    font-weight: bold;
+}
+
+#leaderboard-table tr:nth-child(2) {
+    background-color: rgba(192, 192, 192, 0.2);
+}
+
+#leaderboard-table tr:nth-child(3) {
+    background-color: rgba(205, 127, 50, 0.2);
+}
+
 /* Timer styles */
 .timer-warning {
     color: #ffa500;
@@ -352,8 +424,25 @@ button:active {
     #welcome-screen h2, 
     #stage-complete-screen h2,
     #game-complete-screen h2,
-    #game-over-screen h2 {
+    #game-over-screen h2,
+    #leaderboard-screen h2 {
         font-size: 2.2rem;
+    }
+    
+    .button-row {
+        flex-direction: column;
+        align-items: center;
+    }
+    
+    .button-row button {
+        width: 100%;
+        max-width: 300px;
+    }
+    
+    #leaderboard-table th,
+    #leaderboard-table td {
+        padding: 10px 5px;
+        font-size: 0.9rem;
     }
 }
 
@@ -369,7 +458,8 @@ button:active {
     #welcome-screen h2, 
     #stage-complete-screen h2,
     #game-complete-screen h2,
-    #game-over-screen h2 {
+    #game-over-screen h2,
+    #leaderboard-screen h2 {
         font-size: 1.8rem;
     }
     
@@ -388,5 +478,11 @@ button:active {
     
     #banana-container {
         font-size: 2.5rem;
+    }
+    
+    #leaderboard-table th,
+    #leaderboard-table td {
+        padding: 8px 3px;
+        font-size: 0.8rem;
     }
 }
