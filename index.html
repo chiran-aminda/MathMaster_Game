@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Math Master - Banana Math Game</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Video Background -->
+    <video id="background-video" autoplay muted loop>
+    <source src="./istockphoto-943602084-640_adpp_is.mp4" type="video/mp4">
+    Your browser does not support the video tag.
+</video>
+    
+    <div class="container">
+        <header>
+            <h1>Math Master</h1>
+            <div class="player-info">
+                <div class="player-name">Player: <span id="player-name">Guest</span></div>
+                <div class="score">Score: <span id="score">0</span></div>
+                <div class="stage">Stage: <span id="stage">1</span></div>
+                <div class="hearts">Hearts: <span id="hearts">❤️❤️❤️</span></div>
+                <div class="timer">Time: <span id="timer">30</span>s</div>
+            </div>
+        </header>
+
+        <main>
+            <div id="welcome-screen" class="screen active">
+                <h2>Welcome to Math Master!</h2>
+                <p>Solve math problems with bananas in this fun educational game.</p>
+                <div class="player-setup">
+                    <input type="text" id="name-input" placeholder="Enter your name">
+                    <button id="start-game">Start Game</button>
+                </div>
+            </div>
+
+            <div id="game-screen" class="screen">
+                <div class="question-container">
+                    <h2 id="question-text">Loading question...</h2>
+                    <div id="banana-container"></div>
+                </div>
+                <div class="answer-container">
+                    <input type="number" id="answer-input" placeholder="Enter your answer">
+                    <button id="check-answer">Check Answer</button>
+                    <button id="exit-game" class="exit-btn">Exit Game</button>
+                </div>
+                <div id="feedback" class="feedback"></div>
+            </div>
+
+            <div id="stage-complete-screen" class="screen">
+                <h2>Stage Complete!</h2>
+                <p id="stage-result">You've completed this stage!</p>
+                <button id="next-stage">Next Stage</button>
+            </div>
+
+            <div id="game-complete-screen" class="screen">
+                <h2>Congratulations!</h2>
+                <p>You've completed all stages of Math Master!</p>
+                <p id="final-score">Your final score: 0</p>
+                <button id="play-again">Play Again</button>
+            </div>
+
+            <div id="game-over-screen" class="screen">
+                <h2>Game Over!</h2>
+                <p>You've run out of hearts ! 💔</p>
+                <p id="game-over-score">Your score: 0</p>
+                <button id="restart-game">Play Again</button>
+            </div>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

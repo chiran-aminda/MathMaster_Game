@@ -1,0 +1,392 @@
+/* Reset and base styles */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Arial Rounded MT Bold', 'Arial', sans-serif;
+    background-color: #000;
+    color: #fff;
+    overflow-x: hidden;
+    position: relative;
+    min-height: 100vh;
+    width: 100vw;
+}
+
+/* Fullscreen background video */
+#background-video {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: -1;
+}
+
+/* Full screen container */
+.container {
+    width: 100%;
+    min-height: 100vh;
+    margin: 0;
+    padding: 20px;
+    position: relative;
+    z-index: 1;
+    background-color: rgba(0, 0, 0, 0.7);
+    display: flex;
+    flex-direction: column;
+}
+
+/* Header styles */
+header {
+    text-align: center;
+    margin-bottom: 30px;
+    padding-bottom: 15px;
+    border-bottom: 2px solid rgba(255, 255, 255, 0.5);
+}
+
+h1 {
+    font-size: 3.5rem;
+    color: #ffffff;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+    margin-bottom: 20px;
+}
+
+.player-info {
+    display: flex;
+    justify-content: space-around;
+    flex-wrap: wrap;
+    gap: 15px;
+    font-size: 1.2rem;
+    background-color: rgba(255, 255, 255, 0.1);
+    padding: 15px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.player-info div {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+/* Main content area - takes remaining space */
+main {
+    position: relative;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+/* Screen management */
+.screen {
+    display: none;
+    text-align: center;
+    padding: 30px;
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.screen.active {
+    display: flex;
+    animation: fadeIn 0.5s ease-in-out;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+/* Welcome screen */
+#welcome-screen h2 {
+    font-size: 3rem;
+    color: #ffffff;
+    margin-bottom: 20px;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+#welcome-screen p {
+    font-size: 1.4rem;
+    margin-bottom: 30px;
+    line-height: 1.6;
+    max-width: 600px;
+}
+
+.player-setup {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    max-width: 400px;
+    width: 100%;
+}
+
+#name-input {
+    width: 100%;
+    padding: 15px 20px;
+    font-size: 1.2rem;
+    border: 2px solid #ffffff;
+    border-radius: 10px;
+    background-color: rgba(255, 255, 255, 0.9);
+    color: #333;
+    text-align: center;
+}
+
+/* Button styles */
+button {
+    padding: 15px 30px;
+    font-size: 1.2rem;
+    background-color: #ffffff;
+    color: #000;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-weight: bold;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+    width: 100%;
+    max-width: 300px;
+}
+
+button:hover {
+    background-color: #f0f0f0;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 8px rgba(0, 0, 0, 0.3);
+}
+
+button:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.exit-btn {
+    background-color: #ff6b6b;
+    color: white;
+}
+
+.exit-btn:hover {
+    background-color: #ff8e8e;
+}
+
+/* Game screen */
+.question-container {
+    margin-bottom: 30px;
+    padding: 25px;
+    background-color: rgba(255, 255, 255, 0.1);
+    border-radius: 15px;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    width: 100%;
+    max-width: 700px;
+}
+
+#question-text {
+    font-size: 2.2rem;
+    margin-bottom: 25px;
+    color: #ffffff;
+}
+
+#banana-container {
+    font-size: 4rem;
+    margin: 25px 0;
+    min-height: 80px;
+}
+
+#banana-container img {
+    max-width: 100%;
+    max-height: 250px;
+    border-radius: 15px;
+    box-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
+}
+
+.answer-container {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    max-width: 400px;
+    width: 100%;
+}
+
+#answer-input {
+    width: 100%;
+    padding: 15px 20px;
+    font-size: 1.3rem;
+    border: 2px solid #ffffff;
+    border-radius: 10px;
+    background-color: rgba(255, 255, 255, 0.9);
+    color: #333;
+    text-align: center;
+}
+
+/* Feedback styles */
+.feedback {
+    margin-top: 25px;
+    padding: 20px;
+    border-radius: 10px;
+    font-size: 1.5rem;
+    font-weight: bold;
+    animation: popIn 0.3s ease-out;
+    width: 100%;
+    max-width: 500px;
+}
+
+@keyframes popIn {
+    0% { transform: scale(0.8); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+.feedback.correct {
+    background-color: rgba(46, 204, 113, 0.8);
+    color: white;
+    border: 2px solid rgba(255, 255, 255, 0.5);
+}
+
+.feedback.incorrect {
+    background-color: rgba(231, 76, 60, 0.8);
+    color: white;
+    border: 2px solid rgba(255, 255, 255, 0.5);
+}
+
+/* Stage complete screen */
+#stage-complete-screen h2 {
+    font-size: 3rem;
+    color: #ffffff;
+    margin-bottom: 20px;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+#stage-result {
+    font-size: 1.5rem;
+    margin-bottom: 30px;
+    max-width: 600px;
+}
+
+/* Game complete screen */
+#game-complete-screen h2 {
+    font-size: 3rem;
+    color: #ffffff;
+    margin-bottom: 20px;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+#game-complete-screen p {
+    font-size: 1.5rem;
+    margin-bottom: 20px;
+    max-width: 600px;
+}
+
+#final-score {
+    font-size: 1.8rem;
+    font-weight: bold;
+    color: #ffffff;
+    margin-bottom: 30px;
+}
+
+/* Game over screen */
+#game-over-screen h2 {
+    font-size: 3rem;
+    color: #ff6b6b;
+    margin-bottom: 20px;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+#game-over-screen p {
+    font-size: 1.5rem;
+    margin-bottom: 20px;
+    max-width: 600px;
+}
+
+#game-over-score {
+    font-size: 1.8rem;
+    font-weight: bold;
+    color: #ff6b6b;
+    margin-bottom: 30px;
+}
+
+/* Timer styles */
+.timer-warning {
+    color: #ffa500;
+    font-weight: bold;
+}
+
+.timer-danger {
+    color: #ff0000;
+    font-weight: bold;
+    animation: pulse 1s infinite;
+}
+
+@keyframes pulse {
+    0% { opacity: 1; }
+    50% { opacity: 0.5; }
+    100% { opacity: 1; }
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+    .container {
+        padding: 15px;
+    }
+    
+    h1 {
+        font-size: 2.5rem;
+    }
+    
+    .player-info {
+        flex-direction: column;
+        gap: 10px;
+        font-size: 1.1rem;
+    }
+    
+    #question-text {
+        font-size: 1.8rem;
+    }
+    
+    #banana-container {
+        font-size: 3rem;
+    }
+    
+    #welcome-screen h2, 
+    #stage-complete-screen h2,
+    #game-complete-screen h2,
+    #game-over-screen h2 {
+        font-size: 2.2rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .container {
+        padding: 10px;
+    }
+    
+    h1 {
+        font-size: 2rem;
+    }
+    
+    #welcome-screen h2, 
+    #stage-complete-screen h2,
+    #game-complete-screen h2,
+    #game-over-screen h2 {
+        font-size: 1.8rem;
+    }
+    
+    #question-text {
+        font-size: 1.5rem;
+    }
+    
+    button {
+        padding: 12px 20px;
+        font-size: 1.1rem;
+    }
+    
+    .player-info {
+        font-size: 1rem;
+    }
+    
+    #banana-container {
+        font-size: 2.5rem;
+    }
+}
