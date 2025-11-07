@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Math Master - Banana Math Game</title>
+    <title>Math Master - Card & Math Game</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -21,47 +21,71 @@
                 <div class="score">Score: <span id="score">0</span></div>
                 <div class="stage">Stage: <span id="stage">1</span></div>
                 <div class="hearts">Hearts: <span id="hearts">❤️❤️❤️</span></div>
+                <div class="hints">Hints: <span id="hints">5</span></div>
+                <div class="moves">Moves: <span id="moves-count">10</span></div>
                 <div class="timer">Time: <span id="timer">30</span>s</div>
             </div>
         </header>
 
         <main>
+            <!-- Welcome Screen -->
             <div id="welcome-screen" class="screen active">
                 <h2>Welcome to Math Master!</h2>
-                <p>Solve math problems with bananas in this fun educational game.</p>
+                <p>Start with the card game, then play math games to earn more moves and hints!</p>
                 <div class="player-setup">
                     <input type="text" id="name-input" placeholder="Enter your name">
-                    <div class="button-row">
-                        <button id="start-game">Start Game</button>
-                        <button id="view-leaderboard">View Leaderboard</button>
-                    </div>
+                    <button id="start-card-game">Start Card Game</button>
+                    <button id="view-leaderboard">View Leaderboard</button>
                 </div>
             </div>
 
-            <div id="game-screen" class="screen">
+            <!-- Card Game Screen -->
+            <div id="card-game-screen" class="screen">
+                <h2>Memory Card Game</h2>
+                <p>Match pairs to earn points! You have limited moves.</p>
+                <div class="memory-game-info">
+                    <div>Moves Left: <span id="moves-left">10</span></div>
+                    <div>Pairs Found: <span id="pairs-found">0</span>/8</div>
+                    <div>Current Score: <span id="card-score">0</span></div>
+                </div>
+                <div id="memory-board" class="memory-board"></div>
+                <div class="memory-controls">
+                    <button id="play-math-game" class="hint-btn">Play Math Game for More Moves</button>
+                    <button id="exit-card-game" class="exit-btn">Exit Game</button>
+                </div>
+            </div>
+
+            <!-- Math Game Screen -->
+            <div id="math-game-screen" class="screen">
                 <div class="question-container">
                     <h2 id="question-text">Loading question...</h2>
                     <div id="banana-container"></div>
                 </div>
                 <div class="answer-container">
                     <input type="number" id="answer-input" placeholder="Enter your answer">
-                    <div class="button-row">
-                        <button id="check-answer">Check Answer</button>
-                        <button id="exit-game" class="exit-btn">Exit Game</button>
-                    </div>
+                    <button id="check-answer">Check Answer</button>
+                    <button id="use-hint" class="hint-btn">Use Hint (<span id="hints-left">5</span> left)</button>
+                    <button id="back-to-card-game">Back to Card Game</button>
                 </div>
                 <div id="feedback" class="feedback"></div>
             </div>
 
+            <!-- Stage Complete Screen -->
             <div id="stage-complete-screen" class="screen">
                 <h2>Stage Complete!</h2>
                 <p id="stage-result">You've completed this stage!</p>
-                <div class="button-row">
-                    <button id="next-stage">Next Stage</button>
-                    <button id="view-leaderboard-stage">View Leaderboard</button>
+                <div class="rewards">
+                    <p>Rewards Earned:</p>
+                    <ul>
+                        <li>+<span id="moves-earned">5</span> moves for card game</li>
+                        <li>+<span id="hints-earned">2</span> hints</li>
+                    </ul>
                 </div>
+                <button id="next-stage">Next Stage</button>
+                <button id="back-to-card-from-stage">Back to Card Game</button>
             </div>
 
+            <!-- Game Complete Screen -->
             <div id="game-complete-screen" class="screen">
                 <h2>Congratulations!</h2>
                 <p>You've completed all stages of Math Master!</p>
@@ -72,9 +96,10 @@
                 </div>
             </div>
 
+            <!-- Game Over Screen -->
             <div id="game-over-screen" class="screen">
                 <h2>Game Over!</h2>
-                <p>You've run out of hearts ! 💔</p>
+                <p>You've run out of hearts! 💔</p>
                 <p id="game-over-score">Your score: 0</p>
                 <div class="button-row">
                     <button id="restart-game">Play Again</button>
@@ -82,6 +107,7 @@
                 </div>
             </div>
 
+            <!-- Leaderboard Screen -->
             <div id="leaderboard-screen" class="screen">
                 <h2>Math Master Leaderboard</h2>
                 <div id="leaderboard-container">

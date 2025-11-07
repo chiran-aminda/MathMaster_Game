@@ -1,49 +1,80 @@
-// Game state
+// Combined Game State
 const gameState = {
     playerName: 'Guest',
     score: 0,
     currentQuestion: null,
     hearts: 3,
+    hints: 5,
     timeLeft: 30,
     timer: null,
     questionsAnswered: 0,
     currentStage: 1,
-    questionsToWin: 5, // Questions per stage
-    stageCompleted: 0
+    questionsToWin: 5,
+    stageCompleted: 0,
+    cardGameMoves: 10,
+    cardGameScore: 0
+};
+
+// Memory Game State
+const memoryGameState = {
+    cards: [],
+    flippedCards: [],
+    matchedPairs: 0,
+    totalPairs: 8,
+    canFlip: true
 };
 
 // DOM elements
 const welcomeScreen = document.getElementById('welcome-screen');
-const gameScreen = document.getElementById('game-screen');
+const cardGameScreen = document.getElementById('card-game-screen');
+const mathGameScreen = document.getElementById('math-game-screen');
 const stageCompleteScreen = document.getElementById('stage-complete-screen');
 const gameCompleteScreen = document.getElementById('game-complete-screen');
 const gameOverScreen = document.getElementById('game-over-screen');
 const leaderboardScreen = document.getElementById('leaderboard-screen');
+
 const playerNameDisplay = document.getElementById('player-name');
 const scoreDisplay = document.getElementById('score');
 const stageDisplay = document.getElementById('stage');
 const heartsDisplay = document.getElementById('hearts');
+const hintsDisplay = document.getElementById('hints');
+const movesCountDisplay = document.getElementById('moves-count');
 const timerDisplay = document.getElementById('timer');
+
 const nameInput = document.getElementById('name-input');
-const startGameBtn = document.getElementById('start-game');
+const startCardGameBtn = document.getElementById('start-card-game');
+const playMathGameBtn = document.getElementById('play-math-game');
+const exitCardGameBtn = document.getElementById('exit-card-game');
+const backToCardGameBtn = document.getElementById('back-to-card-game');
+const backToCardFromStageBtn = document.getElementById('back-to-card-from-stage');
+
 const questionText = document.getElementById('question-text');
 const bananaContainer = document.getElementById('banana-container');
 const answerInput = document.getElementById('answer-input');
 const checkAnswerBtn = document.getElementById('check-answer');
-const exitGameBtn = document.getElementById('exit-game');
+const useHintBtn = document.getElementById('use-hint');
+const hintsLeftDisplay = document.getElementById('hints-left');
 const feedback = document.getElementById('feedback');
+
 const nextStageBtn = document.getElementById('next-stage');
 const playAgainBtn = document.getElementById('play-again');
 const restartGameBtn = document.getElementById('restart-game');
 const finalScore = document.getElementById('final-score');
 const gameOverScore = document.getElementById('game-over-score');
 const stageResult = document.getElementById('stage-result');
-const leaderboardBody = document.getElementById('leaderboard-body');
+const movesEarnedDisplay = document.getElementById('moves-earned');
+const hintsEarnedDisplay = document.getElementById('hints-earned');
+
+const memoryBoard = document.getElementById('memory-board');
+const movesLeftDisplay = document.getElementById('moves-left');
+const pairsFoundDisplay = document.getElementById('pairs-found');
+const cardScoreDisplay = document.getElementById('card-score');
+
 const viewLeaderboardBtn = document.getElementById('view-leaderboard');
-const viewLeaderboardStageBtn = document.getElementById('view-leaderboard-stage');
 const viewLeaderboardCompleteBtn = document.getElementById('view-leaderboard-complete');
 const viewLeaderboardGameoverBtn = document.getElementById('view-leaderboard-gameover');
 const backFromLeaderboardBtn = document.getElementById('back-from-leaderboard');
+const leaderboardBody = document.getElementById('leaderboard-body');
 
 // Initialize game
 function initGame() {
@@ -56,16 +87,22 @@ function initGame() {
 
 // Set up event listeners
 function setupEventListeners() {
-    startGameBtn.addEventListener('click', startGame);
+    // Game navigation
+    startCardGameBtn.addEventListener('click', startCardGame);
+    playMathGameBtn.addEventListener('click', startMathGame);
+    exitCardGameBtn.addEventListener('click', exitCardGame);
+    backToCardGameBtn.addEventListener('click', backToCardGame);
+    backToCardFromStageBtn.addEventListener('click', backToCardGame);
+    
+    // Math game
     checkAnswerBtn.addEventListener('click', checkAnswer);
+    useHintBtn.addEventListener('click', useHint);
     nextStageBtn.addEventListener('click', nextStage);
     playAgainBtn.addEventListener('click', resetGame);
     restartGameBtn.addEventListener('click', resetGame);
-    exitGameBtn.addEventListener('click', exitGame);
     
-    // Leaderboard buttons
+    // Leaderboard
     viewLeaderboardBtn.addEventListener('click', showLeaderboard);
-    viewLeaderboardStageBtn.addEventListener('click', showLeaderboard);
     viewLeaderboardCompleteBtn.addEventListener('click', showLeaderboard);
     viewLeaderboardGameoverBtn.addEventListener('click', showLeaderboard);
     backFromLeaderboardBtn.addEventListener('click', backFromLeaderboard);
@@ -78,8 +115,8 @@ function setupEventListeners() {
     });
 }
 
-// Start the game
-function startGame() {
+// Start the card game
+function startCardGame() {
     const name = nameInput.value.trim();
     if (name) {
         gameState.playerName = name;
@@ -92,9 +129,31 @@ function startGame() {
     scoreDisplay.textContent = gameState.score;
     stageDisplay.textContent = gameState.currentStage;
     updateHeartsDisplay();
+    updateHintsDisplay();
+    updateMovesDisplay();
     
+    initializeMemoryGame();
+    showScreen(cardGameScreen);
+}
+
+// Start the math game
+function startMathGame() {
     loadQuestion();
-    showScreen(gameScreen);
+    showScreen(mathGameScreen);
+}
+
+// Exit card game
+function exitCardGame() {
+    if (confirm('Are you sure you want to exit the game? Your progress will be saved.')) {
+        savePlayerData();
+        showScreen(welcomeScreen);
+    }
+}
+
+// Back to card game from math game
+function backToCardGame() {
+    savePlayerData();
+    showScreen(cardGameScreen);
 }
 
 // Update hearts display
@@ -104,6 +163,51 @@ function updateHeartsDisplay() {
         heartsHTML += '❤️';
     }
     heartsDisplay.innerHTML = heartsHTML;
+}
+
+// Update hints display
+function updateHintsDisplay() {
+    hintsDisplay.textContent = gameState.hints;
+    hintsLeftDisplay.textContent = gameState.hints;
+}
+
+// Update moves display
+function updateMovesDisplay() {
+    movesCountDisplay.textContent = gameState.cardGameMoves;
+    movesLeftDisplay.textContent = gameState.cardGameMoves;
+}
+
+// Use a hint
+function useHint() {
+    if (gameState.hints <= 0) {
+        feedback.textContent = 'No hints left! Complete math stages to earn more.';
+        feedback.className = 'feedback incorrect';
+        return;
+    }
+
+    if (!gameState.currentQuestion) {
+        return;
+    }
+
+    gameState.hints--;
+    updateHintsDisplay();
+    
+    // Show hint based on question type
+    if (gameState.currentQuestion.image) {
+        feedback.textContent = `Hint: Look carefully at the image and count!`;
+    } else {
+        const answer = gameState.currentQuestion.answer;
+        const hintRange = Math.max(1, Math.floor(answer * 0.3)); // 30% range hint
+        
+        if (answer <= 5) {
+            feedback.textContent = `Hint: The answer is a small number between ${Math.max(1, answer - hintRange)} and ${answer + hintRange}`;
+        } else {
+            feedback.textContent = `Hint: The answer is between ${Math.max(1, answer - hintRange)} and ${answer + hintRange}`;
+        }
+    }
+    
+    feedback.className = 'feedback correct';
+    savePlayerData();
 }
 
 // Start timer for current question
@@ -165,7 +269,7 @@ function loseHeart() {
 function gameOver() {
     clearInterval(gameState.timer);
     gameOverScore.textContent = `Your score: ${gameState.score}`;
-    saveScoreToLeaderboard(); // Save score when game over
+    saveScoreToLeaderboard();
     showScreen(gameOverScreen);
 }
 
@@ -173,21 +277,8 @@ function gameOver() {
 function playerWins() {
     clearInterval(gameState.timer);
     finalScore.textContent = `Your final score: ${gameState.score}`;
-    saveScoreToLeaderboard(); // Save score when player wins
+    saveScoreToLeaderboard();
     showScreen(gameCompleteScreen);
-}
-
-// Exit game - FIXED: Now saves score when exiting
-function exitGame() {
-    if (confirm('Are you sure you want to exit the game? Your progress will be saved.')) {
-        clearInterval(gameState.timer);
-        
-        // Save current score to leaderboard when exiting
-        saveScoreToLeaderboard();
-        
-        savePlayerData();
-        showScreen(welcomeScreen);
-    }
 }
 
 // Load a question
@@ -421,11 +512,24 @@ function checkAnswer() {
 // Complete current stage
 function completeStage() {
     gameState.stageCompleted++;
+    
+    // Calculate rewards based on stage
+    const movesEarned = gameState.currentStage * 2; // Higher stages give more moves
+    const hintsEarned = Math.min(gameState.currentStage, 3); // Cap hints at 3 per stage
+    
+    // Apply rewards
+    gameState.cardGameMoves += movesEarned;
+    gameState.hints += hintsEarned;
+    
+    // Update displays
+    movesEarnedDisplay.textContent = movesEarned;
+    hintsEarnedDisplay.textContent = hintsEarned;
+    updateMovesDisplay();
+    updateHintsDisplay();
+    
     stageResult.textContent = `Stage ${gameState.currentStage} completed! You earned ${gameState.questionsAnswered * 10} points in this stage.`;
     
-    // Save score when completing a stage
     saveScoreToLeaderboard();
-    
     showScreen(stageCompleteScreen);
 }
 
@@ -440,7 +544,7 @@ function nextStage() {
         playerWins();
     } else {
         loadQuestion();
-        showScreen(gameScreen);
+        showScreen(mathGameScreen);
     }
 }
 
@@ -449,12 +553,17 @@ function resetGame() {
     gameState.score = 0;
     gameState.questionsAnswered = 0;
     gameState.hearts = 3;
+    gameState.hints = 5;
     gameState.currentStage = 1;
     gameState.stageCompleted = 0;
+    gameState.cardGameMoves = 10;
+    gameState.cardGameScore = 0;
     
     scoreDisplay.textContent = gameState.score;
     stageDisplay.textContent = gameState.currentStage;
     updateHeartsDisplay();
+    updateHintsDisplay();
+    updateMovesDisplay();
     
     savePlayerData();
     showScreen(welcomeScreen);
@@ -465,7 +574,8 @@ function showScreen(screen) {
     // Hide all screens
     const screens = [
         welcomeScreen, 
-        gameScreen, 
+        cardGameScreen,
+        mathGameScreen,
         stageCompleteScreen, 
         gameCompleteScreen, 
         gameOverScreen,
@@ -483,8 +593,11 @@ function savePlayerData() {
         name: gameState.playerName,
         score: gameState.score,
         hearts: gameState.hearts,
+        hints: gameState.hints,
         stage: gameState.currentStage,
-        questionsAnswered: gameState.questionsAnswered
+        questionsAnswered: gameState.questionsAnswered,
+        cardGameMoves: gameState.cardGameMoves,
+        cardGameScore: gameState.cardGameScore
     };
     
     document.cookie = `mathMasterData=${JSON.stringify(data)}; max-age=2592000`; // 30 days
@@ -501,19 +614,155 @@ function loadPlayerData() {
                 gameState.playerName = data.name || 'Guest';
                 gameState.score = data.score || 0;
                 gameState.hearts = data.hearts || 3;
+                gameState.hints = data.hints || 5;
                 gameState.currentStage = data.stage || 1;
                 gameState.questionsAnswered = data.questionsAnswered || 0;
+                gameState.cardGameMoves = data.cardGameMoves || 10;
+                gameState.cardGameScore = data.cardGameScore || 0;
                 
                 // Update name input if present
                 if (nameInput && gameState.playerName !== 'Guest') {
                     nameInput.value = gameState.playerName;
                 }
+                
+                updateHintsDisplay();
+                updateMovesDisplay();
             } catch (e) {
                 console.error('Error loading player data:', e);
             }
             break;
         }
     }
+}
+
+// Memory Card Game Functions
+function initializeMemoryGame() {
+    memoryGameState.cards = [];
+    memoryGameState.flippedCards = [];
+    memoryGameState.matchedPairs = 0;
+    memoryGameState.canFlip = true;
+    
+    pairsFoundDisplay.textContent = '0/8';
+    cardScoreDisplay.textContent = gameState.cardGameScore;
+    
+    // Create card pairs (8 pairs = 16 cards)
+    const symbols = ['🍌', '🍎', '🍊', '🍓', '🍇', '🍉', '🍒', '🥭'];
+    let cardValues = [];
+    
+    // Add two of each symbol
+    symbols.forEach(symbol => {
+        cardValues.push(symbol);
+        cardValues.push(symbol);
+    });
+    
+    // Shuffle the cards
+    cardValues = shuffleArray(cardValues);
+    
+    // Create card elements
+    memoryBoard.innerHTML = '';
+    cardValues.forEach((symbol, index) => {
+        const card = document.createElement('div');
+        card.className = 'memory-card';
+        card.dataset.index = index;
+        card.dataset.value = symbol;
+        
+        card.innerHTML = `
+            <div class="card-front">${symbol}</div>
+            <div class="card-back">?</div>
+        `;
+        
+        card.addEventListener('click', () => flipCard(card));
+        memoryBoard.appendChild(card);
+        memoryGameState.cards.push(card);
+    });
+}
+
+function shuffleArray(array) {
+    const newArray = [...array];
+    for (let i = newArray.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+    }
+    return newArray;
+}
+
+function flipCard(card) {
+    if (!memoryGameState.canFlip || 
+        card.classList.contains('flipped') || 
+        card.classList.contains('matched') || 
+        memoryGameState.flippedCards.length >= 2 ||
+        gameState.cardGameMoves <= 0) {
+        return;
+    }
+    
+    // Use a move
+    gameState.cardGameMoves--;
+    updateMovesDisplay();
+    
+    card.classList.add('flipped');
+    memoryGameState.flippedCards.push(card);
+    
+    if (memoryGameState.flippedCards.length === 2) {
+        memoryGameState.canFlip = false;
+        
+        checkForMatch();
+    }
+    
+    // Check if out of moves
+    if (gameState.cardGameMoves <= 0) {
+        setTimeout(() => {
+            alert("Out of moves! Play the math game to earn more moves.");
+        }, 500);
+    }
+}
+
+function checkForMatch() {
+    const [card1, card2] = memoryGameState.flippedCards;
+    const value1 = card1.dataset.value;
+    const value2 = card2.dataset.value;
+    
+    if (value1 === value2) {
+        // Match found
+        card1.classList.add('matched');
+        card2.classList.add('matched');
+        memoryGameState.matchedPairs++;
+        pairsFoundDisplay.textContent = `${memoryGameState.matchedPairs}/8`;
+        
+        // Add points for match
+        gameState.cardGameScore += 10;
+        gameState.score += 10;
+        cardScoreDisplay.textContent = gameState.cardGameScore;
+        scoreDisplay.textContent = gameState.score;
+        
+        memoryGameState.flippedCards = [];
+        memoryGameState.canFlip = true;
+        
+        // Check if game is complete
+        if (memoryGameState.matchedPairs === memoryGameState.totalPairs) {
+            setTimeout(memoryGameComplete, 500);
+        }
+    } else {
+        // No match - flip back after delay
+        setTimeout(() => {
+            card1.classList.remove('flipped');
+            card2.classList.remove('flipped');
+            memoryGameState.flippedCards = [];
+            memoryGameState.canFlip = true;
+        }, 1000);
+    }
+}
+
+function memoryGameComplete() {
+    // Bonus points for completing the memory game
+    gameState.cardGameScore += 50;
+    gameState.score += 50;
+    cardScoreDisplay.textContent = gameState.cardGameScore;
+    scoreDisplay.textContent = gameState.score;
+    
+    alert(`Memory Game Complete!\nYou earned 50 bonus points!\nTotal card game score: ${gameState.cardGameScore}`);
+    
+    // Reset the memory game
+    initializeMemoryGame();
 }
 
 // Leaderboard functions
