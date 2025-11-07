@@ -630,3 +630,47 @@ button:active {
         gap: 10px;
     }
 }
+/* Authentication Screens */
+.auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    max-width: 400px;
+    width: 100%;
+    margin-bottom: 20px;
+}
+
+.auth-form input {
+    width: 100%;
+    padding: 15px 20px;
+    font-size: 1.2rem;
+    border: 2px solid #ffffff;
+    border-radius: 10px;
+    background-color: rgba(255, 255, 255, 0.9);
+    color: #333;
+    text-align: center;
+}
+
+.auth-form button {
+    width: 100%;
+    max-width: none;
+}
+
+#logout-btn {
+    position: fixed !important;
+    top: 20px;
+    right: 20px;
+    max-width: 120px;
+    z-index: 1000;
+}
+
+/* Guest warning */
+.guest-warning {
+    background-color: rgba(255, 193, 7, 0.2);
+    border: 2px solid #ffc107;
+    color: #ffc107;
+    padding: 15px;
+    border-radius: 10px;
+    margin: 15px 0;
+    font-size: 1.1rem;
+}

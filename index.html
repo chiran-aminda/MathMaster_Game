@@ -22,20 +22,56 @@
                 <div class="stage">Stage: <span id="stage">1</span></div>
                 <div class="hearts">Hearts: <span id="hearts">❤️❤️❤️</span></div>
                 <div class="hints">Hints: <span id="hints">5</span></div>
-                <div class="moves">Moves: <span id="moves-count">10</span></div>
+                <div class="moves">Moves: <span id="moves-count">15</span></div>
                 <div class="timer">Time: <span id="timer">30</span>s</div>
             </div>
         </header>
 
         <main>
+            <!-- Login Screen -->
+            <div id="login-screen" class="screen active">
+                <h2>Login to Math Master</h2>
+                <div class="auth-form">
+                    <input type="text" id="login-username" placeholder="Username or Email" required>
+                    <input type="password" id="login-password" placeholder="Password" required>
+                    <button id="login-btn">Login</button>
+                    <button id="show-register">Create New Account</button>
+                    <button id="play-as-guest">Play as Guest</button>
+                </div>
+                <div id="login-feedback" class="feedback"></div>
+            </div>
+
+            <!-- Register Screen -->
+            <div id="register-screen" class="screen">
+                <h2>Create Account</h2>
+                <div class="auth-form">
+                    <input type="text" id="register-username" placeholder="Username" required>
+                    <input type="email" id="register-email" placeholder="Email" required>
+                    <input type="password" id="register-password" placeholder="Password" required>
+                    <input type="password" id="register-confirm-password" placeholder="Confirm Password" required>
+                    <button id="register-btn">Create Account</button>
+                    <button id="show-login">Back to Login</button>
+                </div>
+                <div id="register-feedback" class="feedback"></div>
+            </div>
+
             <!-- Welcome Screen -->
-            <div id="welcome-screen" class="screen active">
+            <div id="welcome-screen" class="screen">
                 <h2>Welcome to Math Master!</h2>
                 <p>Start with the card game, then play math games to earn more moves and hints!</p>
+                
+                <!-- Guest warning -->
+                <div id="guest-warning" class="guest-warning" style="display: none;">
+                    ⚠️ You are playing as a guest. Login to access math games and save your progress!
+                </div>
+                
                 <div class="player-setup">
                     <input type="text" id="name-input" placeholder="Enter your name">
+                    
                     <button id="start-card-game">Start Card Game</button>
                     <button id="view-leaderboard">View Leaderboard</button>
+                    <!-- Login button for guest users -->
+                    <button id="login-from-welcome" style="display: none;">Login to Save Progress</button>
                 </div>
             </div>
 
@@ -44,7 +80,7 @@
                 <h2>Memory Card Game</h2>
                 <p>Match pairs to earn points! You have limited moves.</p>
                 <div class="memory-game-info">
-                    <div>Moves Left: <span id="moves-left">10</span></div>
+                    <div>Moves Left: <span id="moves-left">15</span></div>
                     <div>Pairs Found: <span id="pairs-found">0</span>/8</div>
                     <div>Current Score: <span id="card-score">0</span></div>
                 </div>

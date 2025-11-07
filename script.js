@@ -1,5 +1,7 @@
 // Combined Game State
 const gameState = {
+    isLoggedIn: false,
+    userId: null,
     playerName: 'Guest',
     score: 0,
     currentQuestion: null,
@@ -11,7 +13,7 @@ const gameState = {
     currentStage: 1,
     questionsToWin: 5,
     stageCompleted: 0,
-    cardGameMoves: 10,
+    cardGameMoves: 15,
     cardGameScore: 0
 };
 
@@ -32,6 +34,10 @@ const stageCompleteScreen = document.getElementById('stage-complete-screen');
 const gameCompleteScreen = document.getElementById('game-complete-screen');
 const gameOverScreen = document.getElementById('game-over-screen');
 const leaderboardScreen = document.getElementById('leaderboard-screen');
+
+// Authentication screens
+const loginScreen = document.getElementById('login-screen');
+const registerScreen = document.getElementById('register-screen');
 
 const playerNameDisplay = document.getElementById('player-name');
 const scoreDisplay = document.getElementById('score');
@@ -76,17 +82,266 @@ const viewLeaderboardGameoverBtn = document.getElementById('view-leaderboard-gam
 const backFromLeaderboardBtn = document.getElementById('back-from-leaderboard');
 const leaderboardBody = document.getElementById('leaderboard-body');
 
-// Initialize game
+// Authentication DOM elements
+const loginBtn = document.getElementById('login-btn');
+const registerBtn = document.getElementById('register-btn');
+const showRegisterBtn = document.getElementById('show-register');
+const showLoginBtn = document.getElementById('show-login');
+const playAsGuestBtn = document.getElementById('play-as-guest');
+const loginUsername = document.getElementById('login-username');
+const loginPassword = document.getElementById('login-password');
+const registerUsername = document.getElementById('register-username');
+const registerEmail = document.getElementById('register-email');
+const registerPassword = document.getElementById('register-password');
+const registerConfirmPassword = document.getElementById('register-confirm-password');
+const loginFeedback = document.getElementById('login-feedback');
+const registerFeedback = document.getElementById('register-feedback');
+
+// Guest warning elements
+const guestWarning = document.getElementById('guest-warning');
+const loginFromWelcomeBtn = document.getElementById('login-from-welcome');
+
+// Updated initGame function
 function initGame() {
-    loadPlayerData();
+    checkAutoLogin();
     setupEventListeners();
+    showScreen(loginScreen);
+}
+
+// Check if user is already logged in
+function checkAutoLogin() {
+    const savedUser = localStorage.getItem('mathMasterUser');
+    if (savedUser) {
+        try {
+            const userData = JSON.parse(savedUser);
+            loginUser(userData);
+        } catch (e) {
+            console.error('Error loading saved user:', e);
+            localStorage.removeItem('mathMasterUser');
+        }
+    }
+}
+
+// Setup authentication event listeners
+function setupAuthEventListeners() {
+    loginBtn.addEventListener('click', handleLogin);
+    registerBtn.addEventListener('click', handleRegister);
+    showRegisterBtn.addEventListener('click', () => showScreen(registerScreen));
+    showLoginBtn.addEventListener('click', () => showScreen(loginScreen));
+    playAsGuestBtn.addEventListener('click', playAsGuest);
     
-    // Always show welcome screen first
+    // Allow pressing Enter in login/register forms
+    loginUsername.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') handleLogin();
+    });
+    loginPassword.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') handleLogin();
+    });
+    registerPassword.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') handleRegister();
+    });
+    registerConfirmPassword.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') handleRegister();
+    });
+}
+
+// Handle login
+function handleLogin() {
+    const username = loginUsername.value.trim();
+    const password = loginPassword.value;
+    
+    if (!username || !password) {
+        showFeedback(loginFeedback, 'Please enter username and password', 'incorrect');
+        return;
+    }
+    
+    fetch('api.php', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            action: 'login',
+            username: username,
+            password: password
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            loginUser(data.user);
+            showFeedback(loginFeedback, 'Login successful!', 'correct');
+        } else {
+            showFeedback(loginFeedback, data.message, 'incorrect');
+        }
+    })
+    .catch(error => {
+        console.error('Login error:', error);
+        showFeedback(loginFeedback, 'Login failed. Please try again.', 'incorrect');
+    });
+}
+
+// Handle registration
+function handleRegister() {
+    const username = registerUsername.value.trim();
+    const email = registerEmail.value.trim();
+    const password = registerPassword.value;
+    const confirmPassword = registerConfirmPassword.value;
+    
+    if (!username || !email || !password || !confirmPassword) {
+        showFeedback(registerFeedback, 'All fields are required', 'incorrect');
+        return;
+    }
+    
+    if (password !== confirmPassword) {
+        showFeedback(registerFeedback, 'Passwords do not match', 'incorrect');
+        return;
+    }
+    
+    if (password.length < 6) {
+        showFeedback(registerFeedback, 'Password must be at least 6 characters', 'incorrect');
+        return;
+    }
+    
+    fetch('api.php', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            action: 'register',
+            username: username,
+            email: email,
+            password: password,
+            confirm_password: confirmPassword
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showFeedback(registerFeedback, 'Account created successfully! Please login.', 'correct');
+            setTimeout(() => showScreen(loginScreen), 1500);
+        } else {
+            showFeedback(registerFeedback, data.message, 'incorrect');
+        }
+    })
+    .catch(error => {
+        console.error('Registration error:', error);
+        showFeedback(registerFeedback, 'Registration failed. Please try again.', 'incorrect');
+    });
+}
+
+// Login user
+function loginUser(userData) {
+    gameState.isLoggedIn = true;
+    gameState.userId = userData.id;
+    gameState.playerName = userData.username;
+    gameState.score = userData.score;
+    gameState.currentStage = userData.current_stage;
+    gameState.hearts = userData.hearts;
+    gameState.hints = userData.hints;
+    gameState.cardGameMoves = userData.card_game_moves;
+    gameState.cardGameScore = userData.card_game_score;
+    
+    // Save user data to localStorage for auto-login
+    localStorage.setItem('mathMasterUser', JSON.stringify(userData));
+    
+    // Update UI
+    playerNameDisplay.textContent = gameState.playerName;
+    scoreDisplay.textContent = gameState.score;
+    stageDisplay.textContent = gameState.currentStage;
+    updateHeartsDisplay();
+    updateHintsDisplay();
+    updateMovesDisplay();
+    
+    // Hide guest warning
+    if (guestWarning && loginFromWelcomeBtn) {
+        guestWarning.style.display = 'none';
+        loginFromWelcomeBtn.style.display = 'none';
+    }
+    
     showScreen(welcomeScreen);
+    showLogoutButton();
+}
+
+// Update the playAsGuest function
+function playAsGuest() {
+    gameState.isLoggedIn = false;
+    gameState.userId = null;
+    gameState.playerName = 'Guest';
+    gameState.score = 0;
+    gameState.currentStage = 1;
+    gameState.hearts = 3;
+    gameState.hints = 5;
+    gameState.cardGameMoves = 15;
+    gameState.cardGameScore = 0;
+    
+    localStorage.removeItem('mathMasterUser');
+    
+    playerNameDisplay.textContent = gameState.playerName;
+    scoreDisplay.textContent = gameState.score;
+    stageDisplay.textContent = gameState.currentStage;
+    updateHeartsDisplay();
+    updateHintsDisplay();
+    updateMovesDisplay();
+    
+    // Show guest warning
+    if (guestWarning && loginFromWelcomeBtn) {
+        guestWarning.style.display = 'block';
+        loginFromWelcomeBtn.style.display = 'block';
+    }
+    
+    showScreen(welcomeScreen);
+}
+
+// Update the loginUser function to hide guest warnings
+function loginUser(userData) {
+    gameState.isLoggedIn = true;
+    gameState.userId = userData.id;
+    gameState.playerName = userData.username;
+    gameState.score = userData.score;
+    gameState.currentStage = userData.current_stage;
+    gameState.hearts = userData.hearts;
+    gameState.hints = userData.hints;
+    gameState.cardGameMoves = userData.card_game_moves;
+    gameState.cardGameScore = userData.card_game_score;
+    
+    localStorage.setItem('mathMasterUser', JSON.stringify(userData));
+    
+    playerNameDisplay.textContent = gameState.playerName;
+    scoreDisplay.textContent = gameState.score;
+    stageDisplay.textContent = gameState.currentStage;
+    updateHeartsDisplay();
+    updateHintsDisplay();
+    updateMovesDisplay();
+    
+    // Hide guest warning
+    if (guestWarning && loginFromWelcomeBtn) {
+        guestWarning.style.display = 'none';
+        loginFromWelcomeBtn.style.display = 'none';
+    }
+    
+    showScreen(welcomeScreen);
+    showLogoutButton();
+}
+
+// Add event listener for login from welcome screen
+if (loginFromWelcomeBtn) {
+    loginFromWelcomeBtn.addEventListener('click', () => {
+        showScreen(loginScreen);
+    });
+}
+
+// Show feedback message
+function showFeedback(element, message, type) {
+    element.textContent = message;
+    element.className = `feedback ${type}`;
 }
 
 // Set up event listeners
 function setupEventListeners() {
+    setupAuthEventListeners();
+    
     // Game navigation
     startCardGameBtn.addEventListener('click', startCardGame);
     playMathGameBtn.addEventListener('click', startMathGame);
@@ -138,6 +393,12 @@ function startCardGame() {
 
 // Start the math game
 function startMathGame() {
+    if (!gameState.isLoggedIn) {
+        alert('Please login to play math games and earn more moves!');
+        showScreen(loginScreen);
+        return;
+    }
+    
     loadQuestion();
     showScreen(mathGameScreen);
 }
@@ -514,8 +775,8 @@ function completeStage() {
     gameState.stageCompleted++;
     
     // Calculate rewards based on stage
-    const movesEarned = gameState.currentStage * 2; // Higher stages give more moves
-    const hintsEarned = Math.min(gameState.currentStage, 3); // Cap hints at 3 per stage
+    const movesEarned = gameState.currentStage * 3; // Higher stages give more moves
+    const hintsEarned = Math.min(gameState.currentStage, 4); // Cap hints at 3 per stage
     
     // Apply rewards
     gameState.cardGameMoves += movesEarned;
@@ -556,7 +817,7 @@ function resetGame() {
     gameState.hints = 5;
     gameState.currentStage = 1;
     gameState.stageCompleted = 0;
-    gameState.cardGameMoves = 10;
+    gameState.cardGameMoves = 15;
     gameState.cardGameScore = 0;
     
     scoreDisplay.textContent = gameState.score;
@@ -573,6 +834,8 @@ function resetGame() {
 function showScreen(screen) {
     // Hide all screens
     const screens = [
+        loginScreen,
+        registerScreen,
         welcomeScreen, 
         cardGameScreen,
         mathGameScreen,
@@ -587,8 +850,9 @@ function showScreen(screen) {
     screen.classList.add('active');
 }
 
-// Save player data to cookies
+// Updated savePlayerData function
 function savePlayerData() {
+    // Save to cookies for guest users
     const data = {
         name: gameState.playerName,
         score: gameState.score,
@@ -601,6 +865,38 @@ function savePlayerData() {
     };
     
     document.cookie = `mathMasterData=${JSON.stringify(data)}; max-age=2592000`; // 30 days
+    
+    // Save to database for logged-in users
+    if (gameState.isLoggedIn && gameState.userId) {
+        fetch('api.php', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                action: 'save_game',
+                user_id: gameState.userId,
+                game_data: {
+                    playerName: gameState.playerName,
+                    score: gameState.score,
+                    currentStage: gameState.currentStage,
+                    hearts: gameState.hearts,
+                    hints: gameState.hints,
+                    cardGameMoves: gameState.cardGameMoves,
+                    cardGameScore: gameState.cardGameScore
+                }
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (!data.success) {
+                console.error('Failed to save game to database');
+            }
+        })
+        .catch(error => {
+            console.error('Error saving game:', error);
+        });
+    }
 }
 
 // Load player data from cookies
@@ -617,7 +913,7 @@ function loadPlayerData() {
                 gameState.hints = data.hints || 5;
                 gameState.currentStage = data.stage || 1;
                 gameState.questionsAnswered = data.questionsAnswered || 0;
-                gameState.cardGameMoves = data.cardGameMoves || 10;
+                gameState.cardGameMoves = data.cardGameMoves || 15;
                 gameState.cardGameScore = data.cardGameScore || 0;
                 
                 // Update name input if present
@@ -765,6 +1061,87 @@ function memoryGameComplete() {
     initializeMemoryGame();
 }
 
+// Updated loadLeaderboard function
+function loadLeaderboard() {
+    fetch('api.php', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            action: 'get_leaderboard'
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            displayLeaderboard(data.leaderboard);
+        } else {
+            // Fallback to localStorage leaderboard
+            const localLeaderboard = getLeaderboard();
+            displayLeaderboard(localLeaderboard);
+        }
+    })
+    .catch(error => {
+        console.error('Error loading leaderboard:', error);
+        // Fallback to localStorage leaderboard
+        const localLeaderboard = getLeaderboard();
+        displayLeaderboard(localLeaderboard);
+    });
+}
+
+function displayLeaderboard(leaderboard) {
+    leaderboardBody.innerHTML = '';
+    
+    if (leaderboard.length === 0) {
+        const row = document.createElement('tr');
+        row.innerHTML = `<td colspan="5">No scores yet. Be the first to play!</td>`;
+        leaderboardBody.appendChild(row);
+        return;
+    }
+    
+    leaderboard.forEach((entry, index) => {
+        const row = document.createElement('tr');
+        
+        // Add special styling for top 3
+        if (index === 0) {
+            row.innerHTML = `
+                <td>🥇 ${index + 1}</td>
+                <td>${entry.username}</td>
+                <td>${entry.score}</td>
+                <td>${entry.stage}</td>
+                <td>${new Date(entry.played_at).toLocaleDateString()}</td>
+            `;
+        } else if (index === 1) {
+            row.innerHTML = `
+                <td>🥈 ${index + 1}</td>
+                <td>${entry.username}</td>
+                <td>${entry.score}</td>
+                <td>${entry.stage}</td>
+                <td>${new Date(entry.played_at).toLocaleDateString()}</td>
+            `;
+        } else if (index === 2) {
+            row.innerHTML = `
+                <td>🥉 ${index + 1}</td>
+                <td>${entry.username}</td>
+                <td>${entry.score}</td>
+                <td>${entry.stage}</td>
+                <td>${new Date(entry.played_at).toLocaleDateString()}</td>
+            `;
+        } else {
+            row.innerHTML = `
+                <td>${index + 1}</td>
+                <td>${entry.username}</td>
+                <td>${entry.score}</td>
+                <td>${entry.stage}</td>
+                <td>${new Date(entry.played_at).toLocaleDateString()}</td>
+            `;
+        }
+        
+        leaderboardBody.appendChild(row);
+    });
+}
+
 // Leaderboard functions
 function showLeaderboard() {
     loadLeaderboard();
@@ -781,63 +1158,6 @@ function backFromLeaderboard() {
         showScreen(stageCompleteScreen);
     } else {
         showScreen(welcomeScreen);
-    }
-}
-
-function loadLeaderboard() {
-    // Get leaderboard from localStorage
-    const leaderboard = getLeaderboard();
-    
-    // Clear current leaderboard
-    leaderboardBody.innerHTML = '';
-    
-    // Add entries to leaderboard
-    leaderboard.forEach((entry, index) => {
-        const row = document.createElement('tr');
-        
-        // Add special styling for top 3
-        if (index === 0) {
-            row.innerHTML = `
-                <td>🥇 ${index + 1}</td>
-                <td>${entry.name}</td>
-                <td>${entry.score}</td>
-                <td>${entry.stage}</td>
-                <td>${new Date(entry.date).toLocaleDateString()}</td>
-            `;
-        } else if (index === 1) {
-            row.innerHTML = `
-                <td>🥈 ${index + 1}</td>
-                <td>${entry.name}</td>
-                <td>${entry.score}</td>
-                <td>${entry.stage}</td>
-                <td>${new Date(entry.date).toLocaleDateString()}</td>
-            `;
-        } else if (index === 2) {
-            row.innerHTML = `
-                <td>🥉 ${index + 1}</td>
-                <td>${entry.name}</td>
-                <td>${entry.score}</td>
-                <td>${entry.stage}</td>
-                <td>${new Date(entry.date).toLocaleDateString()}</td>
-            `;
-        } else {
-            row.innerHTML = `
-                <td>${index + 1}</td>
-                <td>${entry.name}</td>
-                <td>${entry.score}</td>
-                <td>${entry.stage}</td>
-                <td>${new Date(entry.date).toLocaleDateString()}</td>
-            `;
-        }
-        
-        leaderboardBody.appendChild(row);
-    });
-    
-    // If no entries, show message
-    if (leaderboard.length === 0) {
-        const row = document.createElement('tr');
-        row.innerHTML = `<td colspan="5">No scores yet. Be the first to play!</td>`;
-        leaderboardBody.appendChild(row);
     }
 }
 
@@ -893,6 +1213,41 @@ function saveScoreToLeaderboard() {
         // Save back to localStorage
         localStorage.setItem('mathMasterLeaderboard', JSON.stringify(leaderboard));
         console.log('Score saved to leaderboard:', newEntry);
+    }
+}
+
+// Add logout functionality
+function addLogoutButton() {
+    // Remove existing logout button if any
+    const existingLogoutBtn = document.getElementById('logout-btn');
+    if (existingLogoutBtn) {
+        existingLogoutBtn.remove();
+    }
+    
+    // Create new logout button
+    const logoutBtn = document.createElement('button');
+    logoutBtn.textContent = 'Logout';
+    logoutBtn.id = 'logout-btn';
+    logoutBtn.style.position = 'fixed';
+    logoutBtn.style.top = '20px';
+    logoutBtn.style.right = '20px';
+    logoutBtn.style.maxWidth = '120px';
+    logoutBtn.style.zIndex = '1000';
+    
+    logoutBtn.addEventListener('click', () => {
+        if (confirm('Are you sure you want to logout?')) {
+            localStorage.removeItem('mathMasterUser');
+            location.reload();
+        }
+    });
+    
+    document.querySelector('.container').appendChild(logoutBtn);
+}
+
+// Call this when user is logged in
+function showLogoutButton() {
+    if (gameState.isLoggedIn) {
+        addLogoutButton();
     }
 }
 
